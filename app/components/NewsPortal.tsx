@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import {
   type Berita,
   ambilBerita,
@@ -12,6 +11,7 @@ export default function NewsPortal() {
   const [data, setData] = useState<Berita[]>(beritaAwal);
   const [kategori, setKategori] = useState("Semua");
   const [cari, setCari] = useState("");
+  const [pilihan, setPilihan] = useState<number | null>(null);
 
   // Baca berita dari localStorage (sumber data yang sama dengan admin),
   // supaya berita yang ditambah/diedit/dihapus di dashboard langsung tampil di portal.
@@ -43,6 +43,8 @@ export default function NewsPortal() {
 
     return cocokKategori && cocokCari;
   });
+
+  const detail = data.find((item) => item.id === pilihan);
 
   return (
     <main className="min-h-screen bg-gray-100">
@@ -147,3 +149,5 @@ export default function NewsPortal() {
     </main>
   );
 }
+
+import Link from "next/link";
