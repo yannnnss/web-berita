@@ -1,48 +1,39 @@
 "use client";
 
-import { useState } from "react";
-
-const berita = [
-  {
-    id: 1,
-    judul: "Perkembangan Teknologi AI di Indonesia",
-    kategori: "Teknologi",
-    tanggal: "5 November 2026",
-    gambar: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800",
-    deskripsi: "AI sekarang sangat menyeramkan hiiiii takutnyaaaaa"
-  },
-  {
-    id: 2,
-    judul: "Pendidikan Digital Semakin Berkembang",
-    kategori: "Pendidikan",
-    tanggal: "4 November 2026",
-    gambar: "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800",
-    deskripsi: "Pemanfaatan teknologi membantu proses pembelajaran menjadi lebih mudah dan efektif."
-  },
-  {
-    id: 3,
-    judul: "Menjaga Lingkungan Menjadi Tanggung Jawab Bersama",
-    kategori: "Lingkungan",
-    tanggal: "3 November 2026",
-    gambar: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800",
-    deskripsi: "Masyarakat diajak untuk menjaga lingkungan melalui kegiatan sederhana."
-  },
-  {
-    id: 4,
-    judul: "Olahraga untuk Menjaga Kesehatan Tubuh",
-    kategori: "Olahraga",
-    tanggal: "2 November 2026",
-    gambar: "https://images.unsplash.com/photo-1534258936925-c58bed479fcb?w=800",
-    deskripsi: "Olahraga secara rutin dapat membantu menjaga kebugaran tubuh."
-  }
-];
+import { useEffect, useState } from "react";
+import {
+  type Berita,
+  ambilBerita,
+  beritaAwal
+} from "../lib/berita";
 
 export default function NewsPortal() {
+  const [data, setData] = useState<Berita[]>(beritaAwal);
   const [kategori, setKategori] = useState("Semua");
   const [cari, setCari] = useState("");
   const [pilihan, setPilihan] = useState<number | null>(null);
 
-  const hasil = berita.filter((item) => {
+  // Baca berita dari localStorage (sumber data yang sama dengan admin),
+  // supaya berita yang ditambah/diedit/dihapus di dashboard langsung tampil di portal.
+  useEffect(() => {
+    function muatBerita() {
+      setData(ambilBerita());
+    }
+
+    muatBerita();
+
+    // Dispatched oleh simpanBerita() setiap admin menyimpan perubahan.
+    window.addEventListener("berita-updated", muatBerita);
+    // Kalau admin dibuka di tab lain.
+    window.addEventListener("storage", muatBerita);
+
+    return () => {
+      window.removeEventListener("berita-updated", muatBerita);
+      window.removeEventListener("storage", muatBerita);
+    };
+  }, []);
+
+  const hasil = data.filter((item) => {
     const cocokKategori =
       kategori === "Semua" || item.kategori === kategori;
 
@@ -53,7 +44,7 @@ export default function NewsPortal() {
     return cocokKategori && cocokCari;
   });
 
-  const detail = berita.find((item) => item.id === pilihan);
+  const detail = data.find((item) => item.id === pilihan);
 
   return (
     <main className="min-h-screen bg-gray-100">
