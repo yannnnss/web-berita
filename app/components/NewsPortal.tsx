@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 const berita = [
   {
@@ -40,7 +41,6 @@ const berita = [
 export default function NewsPortal() {
   const [kategori, setKategori] = useState("Semua");
   const [cari, setCari] = useState("");
-  const [pilihan, setPilihan] = useState<number | null>(null);
 
   const hasil = berita.filter((item) => {
     const cocokKategori =
@@ -52,8 +52,6 @@ export default function NewsPortal() {
 
     return cocokKategori && cocokCari;
   });
-
-  const detail = berita.find((item) => item.id === pilihan);
 
   return (
     <main className="min-h-screen bg-gray-100">
@@ -80,109 +78,74 @@ export default function NewsPortal() {
 
       <section className="max-w-6xl mx-auto p-5">
 
-        {detail ? (
-          <div className="bg-white p-6 rounded-xl">
+        <h2 className="text-2xl font-bold mb-5">
+          Berita Terbaru
+        </h2>
+
+        <input
+          type="text"
+          placeholder="Cari berita..."
+          value={cari}
+          onChange={(e) => setCari(e.target.value)}
+          className="w-full p-3 border rounded-lg mb-5 bg-white"
+        />
+
+        <div className="flex flex-wrap gap-3 mb-7">
+          {["Semua", "Teknologi", "Pendidikan", "Lingkungan", "Olahraga"].map((item) => (
             <button
-              onClick={() => setPilihan(null)}
-              className="text-cyan-700 mb-5 font-semibold"
+              key={item}
+              onClick={() => setKategori(item)}
+              className={`px-5 py-2 rounded-full ${
+                kategori === item
+                  ? "bg-slate-900 text-white"
+                  : "bg-white text-gray-700"
+              }`}
             >
-              ← Kembali
+              {item}
             </button>
+          ))}
+        </div>
 
-            <img
-              src={detail.gambar}
-              alt={detail.judul}
-              className="w-full h-80 object-cover rounded-xl"
-            />
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {hasil.map((item) => (
+            <div
+              key={item.id}
+              className="bg-white rounded-xl overflow-hidden shadow hover:shadow-lg"
+            >
+              <img
+                src={item.gambar}
+                alt={item.judul}
+                className="w-full h-48 object-cover"
+              />
 
-            <p className="text-cyan-700 mt-5 font-bold">
-              {detail.kategori}
-            </p>
+              <div className="p-5">
+                <p className="text-cyan-700 text-sm font-bold">
+                  {item.kategori}
+                </p>
 
-            <h2 className="text-3xl font-bold mt-2">
-              {detail.judul}
-            </h2>
+                <h3 className="text-xl font-bold mt-2">
+                  {item.judul}
+                </h3>
 
-            <p className="text-gray-400 mt-2">
-              {detail.tanggal}
-            </p>
+                <p className="text-gray-500 text-sm mt-3">
+                  {item.deskripsi}
+                </p>
 
-            <p className="mt-6 text-gray-700 leading-8">
-              {detail.deskripsi}
-            </p>
-          </div>
-        ) : (
-          <>
-            <h2 className="text-2xl font-bold mb-5">
-              Berita Terbaru
-            </h2>
-
-            <input
-              type="text"
-              placeholder="Cari berita..."
-              value={cari}
-              onChange={(e) => setCari(e.target.value)}
-              className="w-full p-3 border rounded-lg mb-5 bg-white"
-            />
-
-            <div className="flex flex-wrap gap-3 mb-7">
-              {["Semua", "Teknologi", "Pendidikan", "Lingkungan", "Olahraga"].map((item) => (
-                <button
-                  key={item}
-                  onClick={() => setKategori(item)}
-                  className={`px-5 py-2 rounded-full ${
-                    kategori === item
-                      ? "bg-slate-900 text-white"
-                      : "bg-white text-gray-700"
-                  }`}
+                <Link
+                  href={`/berita/${item.id}`}
+                  className="inline-block mt-5 text-cyan-700 font-bold"
                 >
-                  {item}
-                </button>
-              ))}
+                  Baca Selengkapnya →
+                </Link>
+              </div>
             </div>
+          ))}
+        </div>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {hasil.map((item) => (
-                <div
-                  key={item.id}
-                  className="bg-white rounded-xl overflow-hidden shadow hover:shadow-lg"
-                >
-                  <img
-                    src={item.gambar}
-                    alt={item.judul}
-                    className="w-full h-48 object-cover"
-                  />
-
-                  <div className="p-5">
-                    <p className="text-cyan-700 text-sm font-bold">
-                      {item.kategori}
-                    </p>
-
-                    <h3 className="text-xl font-bold mt-2">
-                      {item.judul}
-                    </h3>
-
-                    <p className="text-gray-500 text-sm mt-3">
-                      {item.deskripsi}
-                    </p>
-
-                    <button
-                      onClick={() => setPilihan(item.id)}
-                      className="mt-5 text-cyan-700 font-bold"
-                    >
-                      Baca Selengkapnya →
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {hasil.length === 0 && (
-              <p className="text-center text-gray-500 py-10">
-                Berita tidak ditemukan.
-              </p>
-            )}
-          </>
+        {hasil.length === 0 && (
+          <p className="text-center text-gray-500 py-10">
+            Berita tidak ditemukan.
+          </p>
         )}
       </section>
 
