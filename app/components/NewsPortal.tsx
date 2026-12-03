@@ -34,7 +34,6 @@ export default function NewsPortal() {
   const [kategori, setKategori] = useState("Semua");
   const [cari, setCari] = useState("");
   const [urutan, setUrutan] = useState<"terbaru" | "terlama">("terbaru");
-  const [pilihan, setPilihan] = useState<number | null>(null);
 
   // Baca berita dari localStorage (sumber data yang sama dengan admin),
   // supaya berita yang ditambah/diedit/dihapus di dashboard langsung tampil di portal.
@@ -73,7 +72,6 @@ export default function NewsPortal() {
       : tanggalKeWaktu(a.tanggal) - tanggalKeWaktu(b.tanggal)
   );
 
-  const detail = data.find((item) => item.id === pilihan);
 
   return (
     <main className="min-h-screen bg-gray-100">
