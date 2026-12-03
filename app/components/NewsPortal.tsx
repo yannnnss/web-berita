@@ -7,10 +7,33 @@ import {
   beritaAwal
 } from "../lib/berita";
 
+const BULAN: Record<string, number> = {
+  Januari: 0, Februari: 1, Maret: 2, April: 3, Mei: 4, Juni: 5,
+  Juli: 6, Agustus: 7, September: 8, Oktober: 9, November: 10, Desember: 11,
+};
+
+function tanggalKeWaktu(tanggal: string): number {
+  const bagian = tanggal.split(" ");
+  if (bagian.length !== 3) return 0;
+  const bulan = BULAN[bagian[1]];
+  const hari = Number(bagian[0]);
+  const tahun = Number(bagian[2]);
+  if (bulan === undefined || Number.isNaN(hari) || Number.isNaN(tahun)) return 0;
+  return new Date(tahun, bulan, hari).getTime();
+}
+
+function estimasiBaca(item: Berita): number {
+  const kata = `${item.judul} ${item.deskripsi} ${item.isi}`
+    .split(/\s+/)
+    .filter(Boolean).length;
+  return Math.max(1, Math.ceil(kata / 200));
+}
+
 export default function NewsPortal() {
   const [data, setData] = useState<Berita[]>(beritaAwal);
   const [kategori, setKategori] = useState("Semua");
   const [cari, setCari] = useState("");
+  const [urutan, setUrutan] = useState<"terbaru" | "terlama">("terbaru");
   const [pilihan, setPilihan] = useState<number | null>(null);
 
   // Baca berita dari localStorage (sumber data yang sama dengan admin),
@@ -43,6 +66,12 @@ export default function NewsPortal() {
 
     return cocokKategori && cocokCari;
   });
+
+  const hasilUrut = [...hasil].sort((a, b) =>
+    urutan === "terbaru"
+      ? tanggalKeWaktu(b.tanggal) - tanggalKeWaktu(a.tanggal)
+      : tanggalKeWaktu(a.tanggal) - tanggalKeWaktu(b.tanggal)
+  );
 
   const detail = data.find((item) => item.id === pilihan);
 
@@ -99,8 +128,25 @@ export default function NewsPortal() {
           ))}
         </div>
 
+        <div className="flex items-center gap-3 mb-7">
+          <span className="text-sm font-bold text-gray-700">Urutkan:</span>
+          {(["terbaru", "terlama"] as const).map((item) => (
+            <button
+              key={item}
+              onClick={() => setUrutan(item)}
+              className={`px-5 py-2 rounded-full ${
+                urutan === item
+                  ? "bg-slate-900 text-white"
+                  : "bg-white text-gray-700"
+              }`}
+            >
+              {item === "terbaru" ? "Terbaru" : "Terlama"}
+            </button>
+          ))}
+        </div>
+
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {hasil.map((item) => (
+          {hasilUrut.map((item) => (
             <div
               key={item.id}
               className="bg-white rounded-xl overflow-hidden shadow hover:shadow-lg"
@@ -114,6 +160,10 @@ export default function NewsPortal() {
               <div className="p-5">
                 <p className="text-cyan-700 text-sm font-bold">
                   {item.kategori}
+                </p>
+
+                <p className="text-gray-400 text-xs mt-1">
+                  {item.tanggal} • ±{estimasiBaca(item)} menit baca
                 </p>
 
                 <h3 className="text-xl font-bold mt-2">
@@ -135,7 +185,7 @@ export default function NewsPortal() {
           ))}
         </div>
 
-        {hasil.length === 0 && (
+        {hasilUrut.length === 0 && (
           <p className="text-center text-gray-500 py-10">
             Berita tidak ditemukan.
           </p>
